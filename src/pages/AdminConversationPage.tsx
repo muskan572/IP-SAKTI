@@ -1,0 +1,6 @@
+import { useEffect, useState } from "react";
+import { Alert, Button, Card, CardContent, Container, Stack, Typography } from "@mui/material";
+import { useNavigate, useParams } from "react-router-dom";
+import { authFetch } from "../lib/auth";
+type Message={id:number;role:string;content:string;createdAt:string};
+export default function AdminConversationPage(){const {id}=useParams();const [messages,setMessages]=useState<Message[]>([]);const [error,setError]=useState("");const navigate=useNavigate();useEffect(()=>{authFetch(`/api/auth/admin/conversations/${id}`).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error);setMessages(d.messages);}).catch(e=>setError(e.message));},[id]);return <Container maxWidth="md" sx={{py:5}}><Button onClick={()=>navigate("/admin")}>← Back to dashboard</Button><Typography variant="h4" sx={{fontWeight:800,color:"#354b40",my:2}}>Conversation #{id}</Typography>{error&&<Alert severity="error">{error}</Alert>}<Stack spacing={2}>{messages.map(m=><Card key={m.id}><CardContent><Typography variant="caption" color="text.secondary">{m.role} · {new Date(m.createdAt).toLocaleString()}</Typography><Typography sx={{whiteSpace:"pre-wrap",mt:1}}>{m.content}</Typography></CardContent></Card>)}{!error&&!messages.length&&<Typography color="text.secondary">No messages stored for this conversation.</Typography>}</Stack></Container>}
